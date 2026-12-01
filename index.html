@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Autos vendidos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e9eef1;--surface:#fff;--ink:#14232b;--muted:#5d6f78;--line:#cfd9de;--accent:#0f5c7a;--accent-ink:#fff;--gain:#1b7a4a;--gain-bg:#dff1e7;--loss:#b3402a;--loss-bg:#f8e3dd;--warn:#8a5a00;--warn-bg:#fbefcf;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0e171c;--surface:#16242b;--ink:#e6eef1;--muted:#93a6af;--line:#2a3c45;--accent:#5fb8dc;--accent-ink:#06222e;--gain:#6fd49c;--gain-bg:#173a29;--loss:#f19a85;--loss-bg:#40221b;--warn:#f0c76a;--warn-bg:#3b2f10;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+h1{font-size:1.6rem;font-weight:800;margin:0;letter-spacing:-.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.danger{background:transparent;color:var(--loss);border:1px solid var(--loss)}
+.btn.sm{padding:6px 12px;font-size:.9rem}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+@media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat small{color:var(--muted);display:block}
+.stat b{font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.stat.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.stat.main small{color:inherit;opacity:.8}
+.tools{display:flex;gap:8px;margin-bottom:12px}
+.tools input,.tools select{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.tools input{flex:1;min-width:0}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+li.row{background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:10px;display:flex;gap:12px;cursor:pointer;align-items:center}
+li.row.pend{border-left-color:var(--warn)}
+.th{flex:none;width:84px;height:64px;border-radius:8px;background:var(--bg);overflow:hidden;display:grid;place-items:center;color:var(--muted);font-weight:800;font-size:1.1rem}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.info{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+.t{font-weight:700;font-size:1.05rem}
+.s{color:var(--muted);font-size:.9rem}
+.p{text-align:right;font-weight:800}
+.chip{display:inline-block;border-radius:99px;padding:1px 9px;font-size:.82rem;font-weight:700}
+.chip.g{background:var(--gain-bg);color:var(--gain)}
+.chip.l{background:var(--loss-bg);color:var(--loss)}
+.chip.w{background:var(--warn-bg);color:var(--warn)}
+.empty{background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:32px 16px;text-align:center;color:var(--muted)}
+.empty p{margin:0 0 12px}
+dialog{width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);padding:18px;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+dialog h2{margin:0 0 12px;font-size:1.25rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid .full{grid-column:1/-1}
+label{display:grid;gap:3px;font-size:.88rem;color:var(--muted)}
+label input,label select,label textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;color:var(--ink);width:100%}
+.photo{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.photo .th{width:140px;height:100px}
+.photo .btns{display:grid;gap:6px}
+.actions{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.actions .sp{margin-right:auto}
+.foot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:20px;color:var(--muted);font-size:.85rem}
+.foot span{flex-basis:100%}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Autos vendidos</h1>
+    <button class="btn" id="add">Registrar venta</button>
+  </header>
+  <section class="stats" id="stats" aria-label="Resumen"></section>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Buscar marca, modelo, placa o comprador" aria-label="Buscar">
+    <select id="f" aria-label="Filtrar">
+      <option value="all">Todas</option>
+      <option value="pend">Con saldo</option>
+      <option value="paid">Pagadas</option>
+    </select>
+  </div>
+  <ul id="list"></ul>
+  <div class="foot">
+    <span>Los datos se guardan solo en este navegador. Descarga una copia de vez en cuando.</span>
+    <button class="btn ghost sm" id="exp">Exportar copia</button>
+    <button class="btn ghost sm" id="imp">Importar copia</button>
+    <input type="file" id="impf" accept="application/json,.json" hidden>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <h2 id="dt">Registrar venta</h2>
+  <div class="grid">
+    <div class="full photo">
+      <div class="th" id="prev">Sin foto</div>
+      <div class="btns">
+        <button class="btn ghost sm" id="pick" type="button">Añadir foto</button>
+        <button class="btn ghost sm" id="rmf" type="button">Quitar foto</button>
+      </div>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <label>Marca<input id="marca" required></label>
+    <label>Modelo<input id="modelo" required></label>
+    <label>Año<input id="anio" type="number" min="1950" max="2100" inputmode="numeric"></label>
+    <label>Color<input id="color"></label>
+    <label>Placa o VIN<input id="placa"></label>
+    <label>Fecha de venta<input id="fecha" type="date"></label>
+    <label>Comprador<input id="comprador"></label>
+    <label>Teléfono<input id="tel" type="tel"></label>
+    <label>Costo de compra<input id="costo" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label>Precio de venta<input id="precio" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label>Saldo pendiente<input id="saldo" type="number" min="0" step="any" inputmode="decimal"></label>
+    <label>Forma de pago
+      <select id="pago"><option>Contado</option><option>Transferencia</option><option>Financiamiento</option><option>Permuta</option></select>
+    </label>
+    <label class="full">Notas<textarea id="notas" rows="2"></textarea></label>
+  </div>
+  <div class="actions">
+    <button class="btn danger sp" id="del" type="button">Eliminar</button>
+    <button class="btn ghost" id="cancel" type="button">Cancelar</button>
+    <button class="btn" id="save" type="button">Guardar venta</button>
+  </div>
+</dialog>
+
+<script>
+(function(){
+  var KEY='autos-vendidos-v1', db=null, sales=[], editId=null, foto='';
+  var $=function(id){return document.getElementById(id)};
+  var fields=['marca','modelo','anio','color','placa','fecha','comprador','tel','costo','precio','saldo','pago','notas'];
+
+  function openDB(){return new Promise(function(res,rej){
+    if(!window.indexedDB)return rej();
+    var r=indexedDB.open('autos-vendidos',1);
+    r.onupgradeneeded=function(){r.result.createObjectStore('kv')};
+    r.onsuccess=function(){res(r.result)};r.onerror=function(){rej()};
+  })}
+  function load(){
+    openDB().then(function(d){db=d;return new Promise(function(res){
+      var g=d.transaction('kv').objectStore('kv').get('sales');
+      g.onsuccess=function(){res(g.result||[])};g.onerror=function(){res([])};
+    })}).catch(function(){
+      try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return []}
+    }).then(function(a){sales=a;render()});
+  }
+  function persist(){
+    if(db){try{db.transaction('kv','readwrite').objectStore('kv').put(sales,'sales');return}catch(e){}}
+    try{localStorage.setItem(KEY,JSON.stringify(sales))}catch(e){alert('No se pudo guardar: el almacenamiento está lleno.')}
+  }
+  function money(n){return '$'+Number(n||0).toLocaleString('es',{maximumFractionDigits:0})}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function dateTxt(d){if(!d)return 'Sin fecha';var p=d.split('-');return new Date(p[0],p[1]-1,p[2]).toLocaleDateString('es',{day:'numeric',month:'short',year:'numeric'})}
+
+  function render(){
+    var tot=0,gain=0,pend=0;
+    sales.forEach(function(s){tot+=+s.precio||0;gain+=(+s.precio||0)-(+s.costo||0);pend+=+s.saldo||0});
+    $('stats').innerHTML=
+      '<div class="stat main"><small>Autos vendidos</small><b>'+sales.length+'</b></div>'+
+      '<div class="stat"><small>Ventas totales</small><b>'+money(tot)+'</b></div>'+
+      '<div class="stat"><small>Ganancia</small><b>'+money(gain)+'</b></div>'+
+      '<div class="stat"><small>Por cobrar</small><b>'+money(pend)+'</b></div>';
+    var q=$('q').value.trim().toLowerCase(), f=$('f').value;
+    var rows=sales.filter(function(s){
+      if(f==='pend'&&!(+s.saldo>0))return false;
+      if(f==='paid'&&(+s.saldo>0))return false;
+      return !q||[s.marca,s.modelo,s.placa,s.comprador].join(' ').toLowerCase().indexOf(q)>-1;
+    }).sort(function(a,b){return (b.fecha||'').localeCompare(a.fecha||'')});
+    if(!rows.length){
+      $('list').innerHTML='<li class="empty"><p>'+(sales.length?'Ninguna venta coincide con la búsqueda.':'Aún no registraste ventas.')+'</p>'+(sales.length?'':'<button class="btn" data-new="1">Registrar la primera venta</button>')+'</li>';
+      return;
+    }
+    $('list').innerHTML=rows.map(function(s){
+      var g=(+s.precio||0)-(+s.costo||0), has=+s.saldo>0;
+      var th=s.foto?'<img src="'+s.foto+'" alt="">':esc((s.marca||'?').charAt(0).toUpperCase());
+      return '<li class="row'+(has?' pend':'')+'" data-id="'+esc(s.id)+'" tabindex="0"><div class="th">'+th+'</div><div class="info">'+
+        '<span class="t">'+esc(s.marca)+' '+esc(s.modelo)+(s.anio?' '+esc(s.anio):'')+'</span>'+
+        '<span class="p">'+money(s.precio)+'</span>'+
+        '<span class="s">'+esc(s.comprador||'Sin comprador')+(s.placa?', placa '+esc(s.placa):'')+' – '+dateTxt(s.fecha)+'</span>'+
+        '<span class="p">'+(s.costo!==''&&s.costo!=null?'<span class="chip '+(g>=0?'g':'l')+'">'+(g>=0?'+':'')+money(g)+'</span>':'')+'</span>'+
+        (has?'<span><span class="chip w">Saldo '+money(s.saldo)+'</span></span>':'<span class="s">'+esc(s.pago)+'</span>')+
+        '</div></li>';
+    }).join('');
+  }
+
+  function showPrev(){
+    $('prev').innerHTML=foto?'<img src="'+foto+'" alt="Foto del auto">':'Sin foto';
+    $('pick').textContent=foto?'Cambiar foto':'Añadir foto';
+    $('rmf').style.display=foto?'':'none';
+  }
+  function openForm(id){
+    editId=id||null;
+    var s=sales.filter(function(x){return x.id===id})[0]||{};
+    $('dt').textContent=id?'Editar venta':'Registrar venta';
+    fields.forEach(function(k){$(k).value=s[k]!=null?s[k]:(k==='fecha'?new Date().toISOString().slice(0,10):(k==='pago'?'Contado':''))});
+    foto=s.foto||'';showPrev();
+    $('del').style.display=id?'':'none';
+    $('dlg').showModal();
+  }
+  function shrink(file,cb){
+    var r=new FileReader();
+    r.onload=function(){
+      var im=new Image();
+      im.onload=function(){
+        var m=900,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);
+        c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+        cb(c.toDataURL('image/jpeg',0.78));
+      };
+      im.onerror=function(){alert('No se pudo leer esa imagen.')};
+      im.src=r.result;
+    };
+    r.readAsDataURL(file);
+  }
+
+  $('add').onclick=function(){openForm()};
+  $('cancel').onclick=function(){$('dlg').close()};
+  $('pick').onclick=function(){$('file').click()};
+  $('rmf').onclick=function(){foto='';showPrev()};
+  $('file').onchange=function(){
+    var f=this.files[0];this.value='';
+    if(f)shrink(f,function(d){foto=d;showPrev()});
+  };
+  $('save').onclick=function(){
+    if(!$('marca').value.trim()||!$('modelo').value.trim()){$('marca').focus();return}
+    var o={id:editId||String(Date.now()),foto:foto};
+    fields.forEach(function(k){o[k]=$(k).value.trim()});
+    if(editId)sales=sales.map(function(s){return s.id===editId?o:s});else sales.push(o);
+    persist();render();$('dlg').close();
+  };
+  $('del').onclick=function(){
+    if(!confirm('¿Eliminar esta venta? No se puede deshacer.'))return;
+    sales=sales.filter(function(s){return s.id!==editId});persist();render();$('dlg').close();
+  };
+  $('list').addEventListener('click',function(e){
+    if(e.target.closest('[data-new]'))return openForm();
+    var li=e.target.closest('li[data-id]');if(li)openForm(li.dataset.id);
+  });
+  $('list').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){var li=e.target.closest('li[data-id]');if(li)openForm(li.dataset.id)}
+  });
+  $('q').oninput=render;$('f').onchange=render;
+
+  $('exp').onclick=function(){
+    var b=new Blob([JSON.stringify(sales)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download='autos-vendidos-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a);a.click();a.remove();
+  };
+  $('imp').onclick=function(){$('impf').click()};
+  $('impf').onchange=function(){
+    var f=this.files[0];this.value='';if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var a=JSON.parse(r.result);if(!Array.isArray(a))throw 0;
+        var ids={};sales.forEach(function(s,i){ids[s.id]=i});
+        a.forEach(function(s){if(s&&s.id){if(s.id in ids)sales[ids[s.id]]=s;else sales.push(s)}});
+        persist();render();alert('Copia importada: '+a.length+' registros.');
+      }catch(e){alert('El archivo no es una copia válida.')}
+    };
+    r.readAsText(f);
+  };
+  load();
+})();
+</script>
+</body>
+</html>
